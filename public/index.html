@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Logré · Piensa antes de mover tu plata</title>
+<meta name="description" content="Un chat para conversar sobre tus decisiones de dinero y tomarlas mejor, basado en las ideas de grandes autores de finanzas personales." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Logré · Piensa antes de mover tu plata" />
+<meta property="og:description" content="Cuéntale tu decisión de dinero, responde 2 o 3 preguntas y recibe un semáforo con el porqué." />
+<meta property="og:image" content="/icons/icon-512.png" />
+<meta name="theme-color" content="#2f6f4f" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Logré" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<style>
+  :root { --bg:#f7f5f0; --card:#fff; --ink:#1f2328; --muted:#6b7078; --accent:#2f6f4f; --line:#e5e1d8; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height:100%; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; flex-direction:column; height:100dvh; overscroll-behavior:none; }
+  header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid var(--line); background:var(--card);
+           display:flex; align-items:center; gap:10px; }
+  header img { width:34px; height:34px; border-radius:9px; }
+  header h1 { font-size:17px; margin:0; line-height:1.2; }
+  header p { margin:0; font-size:12px; color:var(--muted); }
+  header button { margin-left:auto; }
+  main { flex:1; overflow-y:auto; padding:16px; -webkit-overflow-scrolling:touch; }
+  .wrap { max-width:720px; margin:0 auto; }
+  .msg { padding:11px 15px; border-radius:16px; margin:8px 0; white-space:pre-wrap; max-width:88%; width:fit-content; word-wrap:break-word; }
+  .user { background:var(--accent); color:#fff; margin-left:auto; border-bottom-right-radius:4px; }
+  .bot { background:var(--card); border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .intro { color:var(--muted); text-align:center; margin-top:6vh; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
+  .chip { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:9px 14px; font-size:14px; color:var(--ink); }
+  details { max-width:720px; margin:0 auto 8px; font-size:14px; color:var(--muted); }
+  details textarea { width:100%; margin-top:6px; }
+  footer { padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--card); }
+  form { max-width:720px; margin:0 auto; display:flex; gap:8px; align-items:flex-end; }
+  textarea { flex:1; resize:none; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
+  button { font:inherit; border:0; border-radius:12px; padding:10px 16px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); font-size:13px; padding:6px 10px; }
+  button:disabled { opacity:.5; }
+  .bot ul { margin:8px 0; padding-left:20px; white-space:normal; }
+  .bot li { margin:4px 0; }
+  .bot p { margin:6px 0 0; white-space:normal; }
+  .bot .autor { display:block; font-size:12px; color:var(--accent); font-weight:500; margin-top:2px; }
+  .bot .pie { font-size:12px; color:var(--muted); font-style:italic; margin-top:10px; }
+  .opciones { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px; }
+  .opciones .chip { font-size:14px; }
+  .note { max-width:720px; margin:6px auto 0; font-size:11px; color:var(--muted); text-align:center; }
+  .note a { color:inherit; }
+  /* Bienvenida y condiciones */
+  #bienvenida { position:fixed; inset:0; z-index:20; background:var(--bg); overflow-y:auto; display:none;
+                padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
+  #bienvenida.show { display:block; }
+  .hero { max-width:460px; margin:0 auto; }
+  .hero .logo { width:56px; height:56px; border-radius:16px; display:block; }
+  .hero .marca { font-weight:600; letter-spacing:.02em; color:var(--accent); margin:14px 0 0; }
+  .hero h2 { font-size:clamp(30px, 8vw, 40px); line-height:1.1; margin:6px 0 12px; letter-spacing:-.02em; }
+  .hero .lead { font-size:17px; color:var(--muted); margin:0 0 26px; }
+  .autores { font-size:13px; color:var(--accent); font-weight:500; margin:-14px 0 26px; }
+  .pasos { list-style:none; padding:0; margin:0 0 26px; display:grid; gap:14px; }
+  .pasos li { display:flex; gap:14px; align-items:flex-start; }
+  .pasos .n { flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; font-weight:600;
+              display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .pasos b { display:block; }
+  .pasos span { color:var(--muted); font-size:15px; }
+  .terminos { display:block; max-width:none; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .terminos h3 { margin:0 0 8px; font-size:16px; }
+  .terminos ul { margin:0 0 14px; padding-left:18px; font-size:14px; color:#3d4249; }
+  .terminos li { margin:5px 0; }
+  .acepto { display:flex; gap:10px; align-items:flex-start; font-size:15px; font-weight:500; cursor:pointer; margin-bottom:14px; }
+  .acepto input { width:22px; height:22px; margin:1px 0 0; accent-color:var(--accent); flex:none; }
+  #empezar { width:100%; padding:14px; font-size:17px; font-weight:600; border-radius:14px; }
+  .privacidad { font-size:12px; color:var(--muted); text-align:center; margin:10px 0 0; }
+  /* Pantalla del código de acceso */
+  #gate { position:fixed; inset:0; background:var(--bg); display:none; align-items:center; justify-content:center; padding:24px; z-index:10; }
+  #gate.show { display:flex; }
+  #gate form { flex-direction:column; align-items:stretch; max-width:320px; width:100%; text-align:center; }
+  #gate img { width:72px; height:72px; border-radius:18px; margin:0 auto 8px; }
+  #gate input { font:inherit; font-size:16px; padding:12px; border:1px solid var(--line); border-radius:12px; text-align:center; }
+  #gateErr { color:#b3261e; font-size:14px; min-height:20px; }
+</style>
+</head>
+<body>
+<section id="bienvenida" aria-modal="true" role="dialog" aria-labelledby="titulo">
+  <div class="hero">
+    <img class="logo" src="/icons/icon-192.png" alt="" />
+    <p class="marca">Logré</p>
+    <h2 id="titulo">Piensa antes de mover tu plata.</h2>
+    <p class="lead">Un chat de IA para conversar sobre tus decisiones de dinero y tomarlas mejor. Se basa en las ideas de grandes autores de finanzas personales del mundo.</p>
+    <p class="autores">Carl Richards · Morgan Housel · John C. Bogle · Benjamin Graham · Ramit Sethi</p>
+
+    <ol class="pasos">
+      <li><span class="n">1</span><div><b>Cuéntale tu decisión</b><span>"Me dieron la prima", "quiero cambiar de carro", "me ofrecen invertir en un negocio".</span></div></li>
+      <li><span class="n">2</span><div><b>Conversa</b><span>Te hará las preguntas que haría un amigo que sabe de finanzas. Puedes contarle más, discutirle o pedirle que te explique.</span></div></li>
+      <li><span class="n">3</span><div><b>Recibe un semáforo con el porqué</b><span>🟢 Tiene sentido · 🟡 Pausa y revisa · 🔴 Alto riesgo</span></div></li>
+    </ol>
+
+    <form class="terminos" id="terminosForm">
+      <h3>Antes de empezar</h3>
+      <ul>
+        <li>Logré es una herramienta educativa. <b>No es asesoría financiera, legal ni tributaria</b> y no reemplaza a un profesional.</li>
+        <li>Sus respuestas son orientaciones generales y no conocen tu situación completa.</li>
+        <li><b>Tú tomas tus decisiones y asumes sus riesgos y resultados.</b></li>
+        <li>Logré y sus creadores no son responsables por pérdidas o daños derivados de decisiones tomadas con base en esta información.</li>
+        <li>Las ideas se inspiran en autores reconocidos de finanzas personales, escritas con palabras propias. Logré no está afiliado a ellos ni cuenta con su respaldo.</li>
+        <li>No compartas datos sensibles: contraseñas, números de cuenta o de tarjetas.</li>
+      </ul>
+      <label class="acepto"><input type="checkbox" id="aceptoCheck" /> Leí y acepto estas condiciones. Entiendo que la decisión y el riesgo son míos.</label>
+      <button id="empezar" disabled>Empezar a conversar</button>
+      <p class="privacidad" id="privacidad"></p>
+    </form>
+  </div>
+</section>
+
+<header>
+  <img src="/icons/icon-192.png" alt="" />
+  <div>
+    <h1>Logré</h1>
+    <p>Tu compañero para decisiones de dinero</p>
+  </div>
+  <button class="ghost" id="reset" type="button">Nueva</button>
+</header>
+
+<main id="chat"><div class="wrap" id="log">
+  <div class="intro" id="intro">
+    <p><strong>¿Qué decisión de dinero tienes en mente?</strong><br>Escríbela con tus palabras o elige un ejemplo.</p>
+    <div class="chips">
+      <button class="chip" type="button">Quiero vender mis inversiones porque el mercado está cayendo</button>
+      <button class="chip" type="button">¿Compro carro nuevo con crédito o sigo con el mío?</button>
+      <button class="chip" type="button">Un amigo me ofrece invertir en su negocio</button>
+      <button class="chip" type="button">¿Pago mi deuda o empiezo a ahorrar?</button>
+    </div>
+  </div>
+</div></main>
+
+<footer>
+  <details>
+    <summary>Mi situación (opcional)</summary>
+    <textarea id="profile" rows="2" maxlength="400" placeholder="Ej: 34 años, ingreso estable, fondo de emergencia de 2 meses, deuda de tarjeta, meta: vivienda en 5 años"></textarea>
+  </details>
+  <form id="form">
+    <textarea id="input" rows="1" placeholder="Escribe tu decisión o pregunta…" required></textarea>
+    <button id="send" aria-label="Enviar">Enviar</button>
+  </form>
+  <p class="note">Orientación general, no asesoría. La decisión y el riesgo son tuyos. · <a href="#" id="verTerminos">Ver condiciones</a></p>
+</footer>
+
+<div id="gate">
+  <form id="gateForm">
+    <img src="/icons/icon-192.png" alt="" />
+    <h2 style="margin:4px 0">Logré</h2>
+    <p style="color:var(--muted);margin:0 0 12px">Escribe tu código de acceso</p>
+    <input id="gateCode" type="password" autocomplete="current-password" required />
+    <p id="gateErr"></p>
+    <button>Entrar</button>
+  </form>
+</div>
+
+<script type="module">
+  import { crearMotor, aTexto, PIE } from "/logica.js";
+
+  // Modo "ia" (por defecto): conversa con el modelo a través de /api/chat.
+  // Modo "reglas": abre la página con ?modo=reglas para usar el motor determinista, sin IA y sin costo.
+  const MODO = new URLSearchParams(location.search).get("modo") === "reglas" ? "reglas" : "ia";
+  const motor = crearMotor();
+
+  // --- Condiciones: obligatorio aceptarlas antes de usar el chat ---------------
+  // Si cambias el texto de las condiciones, sube la versión para que todos vuelvan a aceptar.
+  const TERMINOS_VERSION = "2";
+  const aceptado = () => {
+    try { return JSON.parse(localStorage.getItem("logre_terminos") || "{}").v === TERMINOS_VERSION; } catch { return false; }
+  };
+  const bienvenida = document.getElementById("bienvenida");
+  const check = document.getElementById("aceptoCheck"), empezar = document.getElementById("empezar");
+  document.getElementById("privacidad").textContent = MODO === "reglas"
+    ? "Tus conversaciones se guardan solo en este dispositivo."
+    : "Tus mensajes se procesan en nuestro servidor para generar la respuesta.";
+  check.addEventListener("change", () => { empezar.disabled = !check.checked; });
+  document.getElementById("terminosForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!check.checked) return;
+    localStorage.setItem("logre_terminos", JSON.stringify({ v: TERMINOS_VERSION, fecha: new Date().toISOString() }));
+    bienvenida.classList.remove("show");
+    document.getElementById("input").focus();
+  });
+  document.getElementById("verTerminos").addEventListener("click", (e) => {
+    e.preventDefault();
+    check.checked = aceptado(); empezar.disabled = !check.checked;
+    bienvenida.classList.add("show");
+  });
+  if (!aceptado()) bienvenida.classList.add("show");
+
+  const $ = (id) => document.getElementById(id);
+  const log = $("log"), input = $("input"), sendBtn = $("send"), profile = $("profile");
+  const CLAVE = "logre_history_" + MODO;
+  let history = JSON.parse(localStorage.getItem(CLAVE) || "[]");
+  let pending = null; // pregunta que espera el código de acceso
+  if (MODO === "reglas") document.querySelector("details").hidden = true;
+  profile.value = localStorage.getItem("logre_profile") || "";
+  profile.addEventListener("input", () => localStorage.setItem("logre_profile", profile.value));
+
+  function guardar() { localStorage.setItem(CLAVE, JSON.stringify(history.slice(-40))); }
+  function scrollDown() { $("chat").scrollTop = $("chat").scrollHeight; }
+  function bubble(role, text) {
+    $("intro")?.remove();
+    const div = document.createElement("div");
+    div.className = "msg " + (role === "user" ? "user" : "bot");
+    div.textContent = text;
+    log.appendChild(div);
+    scrollDown();
+    return div;
+  }
+  function quitarOpciones() { log.querySelectorAll(".opciones").forEach((o) => o.remove()); }
+
+  // Pinta una respuesta del motor de reglas: veredicto, viñetas, cierre, pie y botones.
+  function pintarRegla(resp) {
+    const div = bubble("assistant", "");
+    if (resp.veredicto) {
+      const v = resp.veredicto;
+      const h = document.createElement("strong");
+      h.textContent = v.etiqueta + (v.titulo ? " · " + v.titulo : "");
+      const ul = document.createElement("ul");
+      v.puntos.forEach((p) => {
+        const li = document.createElement("li");
+        li.textContent = typeof p === "string" ? p : p.texto;
+        if (p.autor) {
+          const firma = document.createElement("span");
+          firma.className = "autor";
+          firma.textContent = "Idea de " + p.autor;
+          li.appendChild(firma);
+        }
+        ul.appendChild(li);
+      });
+      const cierre = document.createElement("p");
+      cierre.textContent = "👉 " + v.cierre;
+      div.append(h, ul, cierre);
+    } else {
+      div.textContent = resp.texto;
+    }
+    if (resp.pie) {
+      const pie = document.createElement("p");
+      pie.className = "pie";
+      pie.textContent = PIE;
+      div.appendChild(pie);
+    }
+    if (resp.opciones.length) {
+      const box = document.createElement("div");
+      box.className = "opciones";
+      resp.opciones.forEach((o) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = o;
+        b.addEventListener("click", () => ask(o));
+        box.appendChild(b);
+      });
+      log.appendChild(box);
+    }
+    scrollDown();
+  }
+
+  history.forEach((m) => bubble(m.role, m.content));
+
+  function showGate(msg) {
+    $("gateErr").textContent = msg || "";
+    $("gate").classList.add("show");
+    $("gateCode").focus();
+  }
+
+  async function ask(text) {
+    text = text.trim();
+    if (!text || sendBtn.disabled) return;
+    if (!aceptado()) return bienvenida.classList.add("show");
+    quitarOpciones();
+    history.push({ role: "user", content: text });
+    bubble("user", text);
+    input.value = ""; input.rows = 1;
+    if (MODO === "reglas") {
+      const resp = motor.responder(text);
+      pintarRegla(resp);
+      history.push({ role: "assistant", content: aTexto(resp) });
+      guardar();
+      return;
+    }
+    await answer();
+  }
+
+  async function answer() {
+    sendBtn.disabled = true;
+    const out = bubble("assistant", "…");
+    let reply = "";
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-access-code": localStorage.getItem("logre_code") || "" },
+        body: JSON.stringify({ messages: history.slice(-8), profile: profile.value }),
+      });
+      if (res.status === 401) {
+        out.remove();
+        pending = true;
+        sendBtn.disabled = false;
+        return showGate(localStorage.getItem("logre_code") ? "Código incorrecto." : "");
+      }
+      if (!res.ok) throw new Error(await res.text());
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        reply += dec.decode(value, { stream: true });
+        out.textContent = reply;
+        scrollDown();
+      }
+    } catch (e) {
+      reply = "⚠️ " + (navigator.onLine ? (e.message || "No pude responder.") : "Estás sin conexión.");
+      out.textContent = reply;
+    }
+    history.push({ role: "assistant", content: reply });
+    guardar();
+    sendBtn.disabled = false;
+  }
+
+  $("gateForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    localStorage.setItem("logre_code", $("gateCode").value.trim());
+    $("gate").classList.remove("show");
+    if (pending) { pending = null; answer(); }
+  });
+
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
+  input.addEventListener("input", () => { input.rows = Math.min(5, input.value.split("\n").length + (input.value.length > 40 ? 1 : 0)); });
+  input.addEventListener("keydown", (e) => {
+    // En computador Enter envía; en el celular Enter hace salto de línea y se usa el botón.
+    if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); ask(input.value); }
+  });
+  document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => ask(c.textContent)));
+  $("reset").addEventListener("click", () => {
+    if (history.length && !confirm("¿Empezar una conversación nueva? Se borra la actual.")) return;
+    history = [];
+    localStorage.removeItem(CLAVE);
+    location.reload();
+  });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+</script>
+</body>
+</html>
